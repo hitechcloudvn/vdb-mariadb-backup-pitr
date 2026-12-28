@@ -15,7 +15,7 @@ setup_file() {
       amount DECIMAL(10,2) NOT NULL,
       created_at DATETIME(6) NOT NULL DEFAULT NOW(6));
     INSERT INTO shop.orders (customer, amount)
-      SELECT CONCAT('khach-', seq), seq * 1.5 FROM seq_1_to_100;"
+      SELECT CONCAT('khach-', seq), seq * 1.5 FROM shop.seq_1_to_100;"
 }
 
 teardown_file() {
@@ -83,7 +83,7 @@ reset_target() {
 
 @test "more writes, then an accidental DELETE" {
   q "$SRC_PORT" "INSERT INTO shop.orders (customer, amount)
-      SELECT CONCAT('moi-', seq), seq FROM seq_1_to_50;
+      SELECT CONCAT('moi-', seq), seq FROM shop.seq_1_to_50;
     UPDATE shop.orders SET amount = amount + 100 WHERE id <= 10;"
   src "$SCRIPTS/verify-restore.sh" -d shop >"$WORK/before-delete.tsv"
   grep -q $'^orders\t150\t' "$WORK/before-delete.tsv"
