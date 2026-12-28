@@ -9,8 +9,15 @@ SCRIPTS="${BATS_TEST_DIRNAME}/../scripts"
 src() { MARIADB_PORT=$SRC_PORT "$@"; }
 tgt() { MARIADB_PORT=$TGT_PORT "$@"; }
 
+# shellcheck disable=SC2016 # the inner scripts expand their own positional arguments
 q() { # q PORT SQL
   MARIADB_PORT=$1 bash -c 'source "$0/lib.sh"; sql "$1"' "$SCRIPTS" "$2"
+}
+
+# shellcheck disable=SC2016
+apply_sql_file() { # apply_sql_file PORT FILE
+  MARIADB_PORT=$1 bash -c 'source "$0/lib.sh"; client_opts; mariadb "${CLIENT_OPTS[@]}" < "$1"' \
+    "$SCRIPTS" "$2"
 }
 
 start_server() { # name port [extra server args]

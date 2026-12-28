@@ -110,8 +110,7 @@ reset_target() {
   tgt "$SCRIPTS/backup-restore.sh" "$(cat "$WORK/plain.path")"
   src "$SCRIPTS/pitr-replay.sh" --from-dump "$(cat "$WORK/plain.path")" \
     --stop "$(cat "$WORK/stop-position")" >"$WORK/replay-pos.sql"
-  tgt bash -c 'source "$0/lib.sh"; client_opts; mariadb "${CLIENT_OPTS[@]}" < "$1"' \
-    "$SCRIPTS" "$WORK/replay-pos.sql"
+  apply_sql_file "$TGT_PORT" "$WORK/replay-pos.sql"
   tgt "$SCRIPTS/verify-restore.sh" -d shop --expect "$WORK/before-delete.tsv"
   [ "$(q "$TGT_PORT" "SELECT COUNT(*) FROM shop.orders WHERE customer = 'sau-su-co'")" -eq 0 ]
 }
@@ -127,8 +126,7 @@ reset_target() {
   "$SCRIPTS/pitr-replay.sh" --from-dump "$(cat "$WORK/plain.path")" \
     --stop-datetime "$(cat "$WORK/stop-datetime")" --binlog-dir "$WORK/binlogs" \
     >"$WORK/replay-dt.sql"
-  tgt bash -c 'source "$0/lib.sh"; client_opts; mariadb "${CLIENT_OPTS[@]}" < "$1"' \
-    "$SCRIPTS" "$WORK/replay-dt.sql"
+  apply_sql_file "$TGT_PORT" "$WORK/replay-dt.sql"
   tgt "$SCRIPTS/verify-restore.sh" -d shop --expect "$WORK/before-delete.tsv"
 }
 
@@ -140,11 +138,11 @@ reset_target() {
   [ "${#lines[@]}" -eq 2 ]
 }
 
-@test "offsite copy uploads to S3-compatible storage (MinIO)" {
-  [ -n "${MINIO_ENDPOINT:-}" ] || skip "MINIO_ENDPOINT not set"
-  aws --endpoint-url "$MINIO_ENDPOINT" s3 mb s3://pitr-test >/dev/null 2>&1 || true
-  run env OFFSITE_S3_URI="s3://pitr-test/shop/" OFFSITE_S3_ENDPOINT="$MINIO_ENDPOINT" \
+@test "offsite copy uploads to S3-compatible storage (local S3 endpoint)" {
+  [ -n "${S3_TEST_ENDPOINT:-}" ] || skip "S3_TEST_ENDPOINT not set"
+  aws --endpoint-url "$S3_TEST_ENDPOINT" s3 mb s3://pitr-test >/dev/null 2>&1 || true
+  run env OFFSITE_S3_URI="s3://pitr-test/shop/" OFFSITE_S3_ENDPOINT="$S3_TEST_ENDPOINT" \
     "$SCRIPTS/offsite-copy.sh" "$(cat "$WORK/dump.path")"
   [ "$status" -eq 0 ]
-  aws --endpoint-url "$MINIO_ENDPOINT" s3 ls s3://pitr-test/shop/ | grep -q '.sql.gz.enc.sha256'
+  aws --endpoint-url "$S3_TEST_ENDPOINT" s3 ls s3://pitr-test/shop/ | grep -q '.sql.gz.enc.sha256'
 }
