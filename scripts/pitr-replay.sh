@@ -54,7 +54,7 @@ while read -r file; do
   if [[ -n "$stop" && "$file" == "$stop_file" ]]; then
     args+=("--stop-position=${stop_pos}")
   fi
-  binlog_sql "$dir" "$file" "${args[@]}"
+  binlog_sql "$dir" "$file" "${args[@]}" </dev/null
   if [[ -n "$stop" && "$file" == "$stop_file" ]]; then
     break
   fi

@@ -24,15 +24,18 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$pattern" ]] || die "usage: binlog-find.sh -p REGEX"
 require mariadb-binlog
+decoded="$(mktemp)"
+trap 'rm -f "$decoded"' EXIT
 
 while read -r file; do
   if [[ -n "$from" && "$file" < "$from" ]]; then
     continue
   fi
-  hit="$(binlog_decode "$dir" "$file" | awk -v pat="$pattern" '
+  binlog_decode "$dir" "$file" </dev/null >"$decoded" || die "cannot decode $file"
+  hit="$(awk -v pat="$pattern" '
     /^# at [0-9]+/ { at = $3 }
     /GTID [0-9]+-[0-9]+-[0-9]+/ { start = at; when = $1 " " $2 }
-    $0 ~ pat { print start, when; exit }')"
+    $0 ~ pat { print start, when; exit }' "$decoded")"
   if [[ -n "$hit" ]]; then
     read -r pos when <<<"$hit"
     # mariadb-binlog prints "#YYMMDD HH:MM:SS"; turn it into YYYY-MM-DD HH:MM:SS
