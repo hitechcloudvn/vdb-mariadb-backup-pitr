@@ -1,0 +1,9 @@
+work/
+*.sql
+*.sql.gz
+*.enc
+*.age
+*.sha256
+*.cnf
+*.key
+.env

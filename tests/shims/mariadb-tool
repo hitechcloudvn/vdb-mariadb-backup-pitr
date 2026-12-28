@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Test shim: run a MariaDB client tool from the server image, so the client version always
+# matches the server under test. Symlinked as mariadb, mariadb-dump and mariadb-binlog.
+# Needs MARIADB_IMAGE and WORK (a directory mounted at the same path in the container).
+set -euo pipefail
+tool="$(basename "$0")"
+tty=()
+if [[ -t 0 ]]; then
+  tty=(-t)
+fi
+exec docker run --rm -i "${tty[@]}" --network host --user "$(id -u):$(id -g)" \
+  -v "${WORK:?}:${WORK}" -w "$PWD" "${MARIADB_IMAGE:?}" "$tool" "$@"
