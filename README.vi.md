@@ -1,19 +1,20 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="Sao lưu và khôi phục MariaDB về một thời điểm: Bộ script dump, mã hoá, sao chép, khôi phục và phát lại MariaDB tới ngay trước lúc xảy ra lỗi"></p>
 
-# vdb-mariadb-backup-pitr
+# Sao lưu và khôi phục MariaDB về một thời điểm
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml)
+[English](README.md) · **Tiếng Việt**
 
-> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB
-> Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+Bộ script shell để sao lưu logic và khôi phục MariaDB về một thời điểm (PITR), dành cho người quản trị máy chủ tự vận hành và khách hàng vDB MariaDB muốn giữ thêm bản xuất riêng. Script dùng `mariadb-dump` và `mariadb-binlog`, mã hoá bằng `age` hoặc `openssl`, chép ra kho tương thích S3. CI chạy trọn kịch bản khôi phục trên MariaDB 10.11, 11.4 và 11.8.
 
-Bộ script thực tế, có kiểm thử, cho **sao lưu logic và khôi phục về một thời điểm (PITR)**
-với MariaDB: dump nhất quán bằng `mariadb-dump`, mã hoá bằng `age` hoặc `openssl`, checksum,
-sao chép ra kho lưu trữ tương thích S3, kiểm tra bản khôi phục và phát lại binlog bằng
-`mariadb-binlog` tới ngay trước thời điểm xảy ra sự cố.
+> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
 
-CI chạy trọn kịch bản trên MariaDB **10.11, 11.4 và 11.8**: tạo dữ liệu → dump → ghi thêm →
-lỡ tay `DELETE` → khôi phục về ngay trước lệnh đó → so số dòng và checksum.
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/vdb-mariadb-backup-pitr-vi.pptx), [PDF](docs/presentation/vdb-mariadb-backup-pitr-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Tám script, mỗi script một việc: Dump nhất quán; Hai cách mã hoá; Phát lại tới một vị trí; Tìm giao dịch gây lỗi; Sao chép ra ngoài; Kiểm tra bản khôi phục"></p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Dump → Tìm → Khôi phục → Phát lại → Kiểm tra"></p>
 
 ## vDB MariaDB: phần đã được quản lý và phần bạn có thể bổ sung
 
@@ -42,7 +43,7 @@ on-premises) và mọi máy chủ mà bạn có quyền truy cập binlog.
 | `scripts/verify-restore.sh -d DB [--expect FILE]` | số dòng + `CHECKSUM TABLE` từng bảng; so với báo cáo trước đó |
 | `scripts/offsite-copy.sh [--dry-run] FILE…` | sao chép dump + checksum bằng `rclone` hoặc `aws s3 cp` (endpoint tương thích S3) |
 
-Thông tin kết nối lấy từ biến môi trường — không bao giờ qua tham số dòng lệnh:
+Thông tin kết nối lấy từ biến môi trường, không bao giờ qua tham số dòng lệnh:
 
 ```sh
 export MARIADB_HOST='<your-db-host>' MARIADB_PORT=3306
@@ -90,7 +91,7 @@ MARIADB_HOST=<restore-host> scripts/verify-restore.sh -d shop
 ```
 
 Theo thời gian: `--stop-datetime '2026-12-29 10:41:00'` (múi giờ của máy chủ; độ chính xác
-đến giây — dùng vị trí thì chính xác tuyệt đối). Ngoại tuyến: chép các file binlog và dùng
+đến giây; dùng vị trí thì chính xác tuyệt đối). Ngoại tuyến: chép các file binlog và dùng
 `--binlog-dir DIR`.
 
 ## Diễn tập khôi phục
@@ -100,6 +101,11 @@ Diễn tập ít nhất mỗi quý: nạp bản dump đêm qua vào một instan
 chưa phải bản sao lưu.
 
 ## Kiểm thử
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml)
+
+CI chạy trọn kịch bản trên MariaDB **10.11, 11.4 và 11.8**: tạo dữ liệu → dump → ghi thêm →
+lỡ tay `DELETE` → khôi phục về ngay trước lệnh đó → so số dòng và checksum.
 
 ```sh
 sudo apt-get install bats age     # cùng với Docker
@@ -111,4 +117,8 @@ Kiểm thử chạy các công cụ client từ cùng image `mariadb:<version>` 
 
 ## Giấy phép
 
-Apache-2.0 — xem [LICENSE](LICENSE).
+Apache-2.0, xem [LICENSE](LICENSE).
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Thông báo pháp lý](NOTICE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)

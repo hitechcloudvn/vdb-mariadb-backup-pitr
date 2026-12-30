@@ -1,20 +1,20 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="MariaDB backup and point-in-time recovery: Shell scripts to dump, encrypt, copy, restore and replay MariaDB up to just before a mistake"></p>
 
-# vdb-mariadb-backup-pitr
+# MariaDB backup and point-in-time recovery
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml)
+**English** · [Tiếng Việt](README.vi.md)
 
-> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the
-> MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+Shell scripts for logical backups and point-in-time recovery (PITR) of MariaDB, written for administrators of self-managed servers and for vDB MariaDB customers who want an extra export of their own. They use `mariadb-dump` and `mariadb-binlog`, encrypt with `age` or `openssl`, and copy to S3-compatible storage. CI runs the full recovery story on MariaDB 10.11, 11.4 and 11.8.
 
-Practical, tested scripts for **logical backups and point-in-time recovery (PITR)** of
-MariaDB: consistent dumps with `mariadb-dump`, encryption with `age` or `openssl`,
-checksums, offsite copies to S3-compatible storage, restore verification and binlog
-replay with `mariadb-binlog` up to the moment before a mistake.
+> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
 
-CI runs the whole scenario end to end on MariaDB **10.11, 11.4 and 11.8**: create data →
-dump → more writes → accidental `DELETE` → restore to just before it → compare row counts
-and checksums.
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/vdb-mariadb-backup-pitr-en.pptx), [PDF](docs/presentation/vdb-mariadb-backup-pitr-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="Eight scripts, one job each: Consistent dump; Two ways to encrypt; Replay to a position; Find the bad transaction; Offsite copy; Restore verification"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Dump → Find → Restore → Replay → Verify"></p>
 
 ## vDB MariaDB: what is already managed, what you may add
 
@@ -43,7 +43,7 @@ staging, on-premises) and to any server where you have binlog access.
 | `scripts/verify-restore.sh -d DB [--expect FILE]` | row counts + `CHECKSUM TABLE` per table; diff with a previous report |
 | `scripts/offsite-copy.sh [--dry-run] FILE…` | copy dump + checksum with `rclone` or `aws s3 cp` (S3-compatible endpoints) |
 
-Connection settings come from environment variables — never from arguments:
+Connection settings come from environment variables, never from arguments:
 
 ```sh
 export MARIADB_HOST='<your-db-host>' MARIADB_PORT=3306
@@ -91,7 +91,7 @@ MARIADB_HOST=<restore-host> scripts/verify-restore.sh -d shop
 ```
 
 Time-based alternative: `--stop-datetime '2026-12-29 10:41:00'` (server time zone;
-second precision — the position is exact). Offline: copy binlog files and use
+second precision; the position is exact). Offline: copy binlog files and use
 `--binlog-dir DIR`.
 
 ## Restore drills
@@ -101,6 +101,12 @@ Run a drill at least quarterly: restore last night's dump into a scratch instanc
 not a backup.
 
 ## Tests
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-backup-pitr/actions/workflows/ci.yml)
+
+CI runs the whole scenario end to end on MariaDB **10.11, 11.4 and 11.8**: create data →
+dump → more writes → accidental `DELETE` → restore to just before it → compare row counts
+and checksums.
 
 ```sh
 sudo apt-get install bats age     # plus Docker
@@ -112,4 +118,8 @@ The tests run the client tools from the same `mariadb:<version>` image as the se
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE).
+
+## Project documents
+
+[License](LICENSE) · [Notices](NOTICE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
